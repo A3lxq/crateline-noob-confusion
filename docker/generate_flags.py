@@ -3,7 +3,9 @@
 Deterministic per-deployment flag generator for crateline-noob-confusion.
 
 Flags are HMAC-SHA256(secret, "<box_id>:<flag_number>"), truncated to 10 hex
-chars, wrapped as HLC{...} -- same scheme every other box uses.
+chars, wrapped as <FLAG_PREFIX>{...} -- FLAG_PREFIX is read from the
+environment (default "HLC"), per-game, not hardcoded -- same scheme
+every other box uses.
 """
 import hmac
 import hashlib
@@ -11,11 +13,12 @@ import os
 import sys
 
 BOX_ID = "crateline-noob-confusion"
+FLAG_PREFIX = os.environ.get("FLAG_PREFIX", "HLC")
 
 
 def flag_for(n: int, secret: str) -> str:
     digest = hmac.new(secret.encode(), f"{BOX_ID}:{n}".encode(), hashlib.sha256).hexdigest()
-    return f"HLC{{{digest[:10]}}}"
+    return f"{FLAG_PREFIX}{{{digest[:10]}}}"
 
 
 if __name__ == "__main__":
